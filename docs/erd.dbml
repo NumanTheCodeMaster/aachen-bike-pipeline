@@ -1,0 +1,32 @@
+// Proje 1 — Aachen bisiklet sayımları, ERD v1 (17 Ara 2026)
+// dbdiagram.io'ya yapıştır.
+
+Table sayaclar {
+  sayac_id         integer      [pk, note: 'Kaynaktaki ID, örn. 447911']
+  ad               text         [not null]
+  enlem            numeric(9,6)
+  boylam           numeric(9,6)
+  olcum_baslangic  date         [note: 'PDF: Daten seit']
+}
+
+Table yonler {
+  yon_id    serial   [pk]
+  sayac_id  integer  [not null, ref: > sayaclar.sayac_id]
+  yon_adi   text     [not null, note: 'örn. Radfahrer Richtung Osten']
+  indexes { (sayac_id, yon_adi) [unique] }
+}
+
+Table sayimlar {
+  yon_id           integer      [ref: > yonler.yon_id]
+  saat_baslangic   timestamptz  [note: 'UTC']
+  sayim            integer      [null, note: 'NULL = sayaç veri vermedi; CHECK sayim >= 0']
+  yuklenme_zamani  timestamptz  [default: `now()`]
+  indexes { (yon_id, saat_baslangic) [pk] }
+}
+
+// Veri kalitesi notları:
+// - Annuntiatenbach (447917) boylamı PDF'te 6.80208 (muhtemelen 6.080208) -> transform'da Aachen sınır kutusu kontrolü
+// - 448503 Vennbahn PDF'te var, CSV'de yok
+// - 448507 Altstraße 2026 CSV'sinde yok
+// - Boş hücre = NULL (0 değil); 2025'te 9, 2026'da (16 Ara'ya kadar) 7 saatin satırı yok
+// - 2026 CSV linki değişti -> URL her seferinde CKAN API (package_show) ile alınmalı
